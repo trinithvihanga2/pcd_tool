@@ -1,0 +1,38 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Generated data and output
+output/
+results/
+normalize_models/
+
+
+# Point cloud and image files (generated)
+*.pcd
+*.png
+*.exr
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+*~
+
+# OS and IDE files
+.DS_Store
+.vscode/
+.settings/
+*.vscode
+*.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
