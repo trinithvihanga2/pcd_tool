@@ -418,6 +418,13 @@ def run(obj_path: str, n_views: int = 33, output_dir: str = "./output"):
 
     save_overview(mesh, viewpoints, os.path.join(obj_output_dir, "overview_fig4.png"))
 
+    # Save viewpoints coordinates to text file
+    viewpoints_txt_path = os.path.join(obj_output_dir, "viewpoints_33.txt")
+    with open(viewpoints_txt_path, 'w') as f:
+        for i, eye in enumerate(viewpoints):
+            f.write(f"{eye[0]:.6f} {eye[1]:.6f} {eye[2]:.6f}\n")
+    print(f"[coords]  {viewpoints_txt_path}\n")
+
     counts = []
     for i, eye in enumerate(viewpoints):
         print(f"[{i+1:02d}/{n_views}]  eye={eye.round(3)}", end="  ")
