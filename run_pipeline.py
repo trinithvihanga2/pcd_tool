@@ -101,7 +101,7 @@ def process_model(obj_path, obj_name, output_dir, n_views=33, n_trials=5, seed=4
     
     # Step 2: Generate ground truth PCD
     if step1_ok:
-        cmd2 = f"python generate_ground_truth.py --obj {dest_obj_path} --output {output_dir}"
+        cmd2 = f"python generate_ground_truth.py --obj {obj_path} --output {output_dir}"
         step2_ok = run_command(cmd2, "Generate ground truth PCD")
         if step2_ok:
             steps_completed += 1
