@@ -47,11 +47,11 @@ def run_command(cmd, description):
             print(f"[OK] ({duration:.2f}s)")
             return True
         else:
-            print(f"[FAIL]")
+            print("[FAIL]")
             print(f"    [ERROR] {result.stderr}")
             return False
     except subprocess.TimeoutExpired:
-        print(f"[FAIL] (TIMEOUT)")
+        print("[FAIL] (TIMEOUT)")
         return False
     except Exception as e:
         print(f"[FAIL] ({e})")
@@ -67,42 +67,46 @@ def process_model(obj_path, obj_name, output_dir, n_views=33, n_trials=5, seed=4
         obj_path: Full path to .obj file
         obj_name: Base name without extension
         output_dir: Output directory root
-        n_views: Number of viewpoints
-        n_trials: Number of coverage trials
+        n_views: Number of viewpoints (IGNORED IN CONTINUOUS ENV)
+        n_trials: Number of coverage trials (IGNORED IN CONTINUOUS ENV)
         seed: Random seed
     """
+    import shutil
+    
     print(f"\n{'='*70}")
     print(f"  Processing: {obj_name}")
     print(f"  OBJ file:   {obj_path}")
     print(f"{'='*70}")
     
     steps_completed = 0
-    steps_total = 3
+    steps_total = 2
     
-    # Step 1: Generate partial point clouds and depth maps
-    cmd1 = f"python main.py --obj {obj_path} --n_views {n_views} --output {output_dir}"
-    step1_ok = run_command(cmd1, "Generate partial PCDs & depth maps")
-    if step1_ok:
+    model_dir = os.path.join(output_dir, obj_name)
+    os.makedirs(model_dir, exist_ok=True)
+    dest_obj_path = os.path.join(model_dir, "model.obj")
+    
+    # Step 1: Copy OBJ file
+    print("  -> Copying OBJ file to output...", end="  ", flush=True)
+    start = time.perf_counter()
+    try:
+        shutil.copy2(obj_path, dest_obj_path)
+        duration = time.perf_counter() - start
+        print(f"[OK] ({duration:.2f}s)")
         steps_completed += 1
-    else:
-        print(f"  [WARN] Step 1 failed, continuing to next steps...")
+        step1_ok = True
+    except Exception as e:
+        print(f"[FAIL] ({e})")
+        step1_ok = False
+        print("  [WARN] Step 1 failed, continuing to next steps...")
     
     # Step 2: Generate ground truth PCD
-    cmd2 = f"python generate_ground_truth.py --obj {obj_path} --output {output_dir}"
-    step2_ok = run_command(cmd2, "Generate ground truth PCD")
-    if step2_ok:
-        steps_completed += 1
-    else:
-        print(f"  [WARN] Step 2 failed, continuing to next steps...")
-    
-    # Step 3: Evaluate coverage
-    model_dir = os.path.join(output_dir, obj_name)
-    cmd3 = f"python evaluate_coverage.py --model {model_dir} --trials {n_trials} --seed {seed}"
-    step3_ok = run_command(cmd3, "Evaluate coverage metrics")
-    if step3_ok:
-        steps_completed += 1
-    else:
-        print(f"  [WARN] Step 3 failed, continuing to next steps...")
+    if step1_ok:
+        cmd2 = f"python generate_ground_truth.py --obj {dest_obj_path} --output {output_dir}"
+        step2_ok = run_command(cmd2, "Generate ground truth PCD")
+        if step2_ok:
+            steps_completed += 1
+        else:
+            print("  [WARN] Step 2 failed, continuing to next steps...")
     
     # Report results
     if steps_completed == steps_total:
@@ -167,7 +171,7 @@ def main():
     
     # Summary
     print(f"\n{'='*70}")
-    print(f"  PIPELINE RUNNER — Multiple Model Processing")
+    print("  PIPELINE RUNNER — Multiple Model Processing")
     print(f"{'='*70}")
     print(f"  Source directory: {args.data_source_directory}")
     print(f"  Output directory: {args.output}")
@@ -195,7 +199,7 @@ def main():
         results.append(obj_name)
     
     print(f"\n{'='*70}")
-    print(f"  [OK] Pipeline processing complete!")
+    print("  [OK] Pipeline processing complete!")
     print(f"  Processed {len(results)}/{len(obj_files)} models")
     print(f"  Results saved to: {args.output}")
     print(f"{'='*70}\n")
